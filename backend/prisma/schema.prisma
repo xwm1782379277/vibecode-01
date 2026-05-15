@@ -14,3 +14,81 @@ model User {
   password  String
   createdAt DateTime @default(now())
 }
+
+model VaultSource {
+  id        Int         @id @default(autoincrement())
+  name      String
+  repoUrl   String
+  branch    String      @default("main")
+  rootPath  String      @default("")
+  config    String
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  files     VaultFile[]
+  notes     Note[]
+  syncRuns  SyncRun[]
+}
+
+model VaultFile {
+  id           Int         @id @default(autoincrement())
+  vaultId      Int
+  path         String
+  sha          String?
+  contentHash  String
+  rawContent   String
+  lastModified DateTime?
+  syncedAt     DateTime    @default(now())
+  vault        VaultSource @relation(fields: [vaultId], references: [id], onDelete: Cascade)
+  note         Note?
+
+  @@unique([vaultId, path])
+}
+
+model Note {
+  id              Int         @id @default(autoincrement())
+  vaultId         Int
+  fileId          Int         @unique
+  path            String
+  folder          String
+  title           String
+  noteType        String
+  frontmatterJson String
+  excerpt         String
+  tagsJson        String
+  headingsJson    String
+  tasksJson       String
+  createdValue    String?
+  updatedValue    String?
+  contentHash     String
+  syncedAt        DateTime    @default(now())
+  vault           VaultSource @relation(fields: [vaultId], references: [id], onDelete: Cascade)
+  file            VaultFile   @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  outgoingLinks   NoteLink[]  @relation("OutgoingLinks")
+  incomingLinks   NoteLink[]  @relation("IncomingLinks")
+
+  @@unique([vaultId, path])
+}
+
+model NoteLink {
+  id           Int     @id @default(autoincrement())
+  vaultId      Int
+  fromNoteId   Int
+  toNoteId     Int?
+  rawTarget    String
+  displayText  String?
+  resolvedPath String?
+  linkType     String  @default("wikilink")
+  fromNote     Note    @relation("OutgoingLinks", fields: [fromNoteId], references: [id], onDelete: Cascade)
+  toNote       Note?   @relation("IncomingLinks", fields: [toNoteId], references: [id], onDelete: SetNull)
+}
+
+model SyncRun {
+  id           Int         @id @default(autoincrement())
+  vaultId      Int
+  status       String
+  startedAt    DateTime    @default(now())
+  finishedAt   DateTime?
+  changedFiles Int         @default(0)
+  warningsJson String      @default("[]")
+  vault        VaultSource @relation(fields: [vaultId], references: [id], onDelete: Cascade)
+}

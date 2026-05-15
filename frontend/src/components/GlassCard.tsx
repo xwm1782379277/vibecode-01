@@ -9,7 +9,7 @@ interface GlassCardProps {
 export default function GlassCard({ children, className = '', delay = 0 }: GlassCardProps) {
   return (
     <div
-      className={`bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] rounded-3xl p-8 shadow-2xl animate-card-enter ${className}`}
+      className={`liquid-glass rounded-[2.25rem] p-8 ring-1 ring-slate-900/[0.03] animate-card-enter ${className}`}
       style={{ animationDelay: `${delay}ms` }}
     >
       {children}

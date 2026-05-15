@@ -1,4 +1,4 @@
-import jwt from 'jsonwebtoken';
+import jwt, { type SignOptions } from 'jsonwebtoken';
 import { config } from '../config';
 
 export interface TokenPayload {
@@ -6,14 +6,16 @@ export interface TokenPayload {
 }
 
 export function signAccessToken(payload: TokenPayload): string {
+  const options: SignOptions = { expiresIn: config.jwtAccessExpiry };
   return jwt.sign(payload, config.jwtSecret, {
-    expiresIn: config.jwtAccessExpiry,
+    ...options,
   });
 }
 
 export function signRefreshToken(payload: TokenPayload): string {
+  const options: SignOptions = { expiresIn: config.jwtRefreshExpiry };
   return jwt.sign(payload, config.jwtSecret, {
-    expiresIn: config.jwtRefreshExpiry,
+    ...options,
   });
 }
 
